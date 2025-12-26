@@ -1,0 +1,48 @@
+[gd_scene load_steps=2 format=3 uid="uid://b4up7pq7dnbv4"]
+
+[ext_resource type="Script" uid="uid://bh02crg5uywtu" path="res://main_menu.gd" id="1_06t4h"]
+
+[node name="MainMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_06t4h")
+
+[node name="ColorRect" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.23529412, 0.21960784, 1, 1)
+
+[node name="Label" type="Label" parent="."]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 23.0
+theme_override_font_sizes/font_size = 64
+text = "PLANET FUSION"
+
+[node name="Button" type="Button" parent="."]
+layout_mode = 1
+anchors_preset = -1
+offset_left = 259.0
+offset_top = 352.0
+offset_right = 366.0
+offset_bottom = 416.0
+text = "Begin"
+
+[node name="Button2" type="Button" parent="."]
+layout_mode = 0
+offset_left = 260.0
+offset_top = 521.0
+offset_right = 369.0
+offset_bottom = 590.0
+text = "Exit"
+
+[connection signal="pressed" from="Button" to="." method="_on_button_pressed"]
+[connection signal="pressed" from="Button2" to="." method="_on_button_2_pressed"]

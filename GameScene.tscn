@@ -1,0 +1,69 @@
+[gd_scene load_steps=7 format=3 uid="uid://c1erwn8tios57"]
+
+[ext_resource type="Script" uid="uid://27xc87qj6jpd" path="res://game_scene.gd" id="1_eqhe0"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_f24su"]
+size = Vector2(3.5, 1004)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_eqhe0"]
+size = Vector2(2, 1023)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_k77ap"]
+size = Vector2(589, 20)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_haeiw"]
+size = Vector2(576, 5)
+
+[sub_resource type="LabelSettings" id="LabelSettings_k77ap"]
+font_size = 30
+
+[node name="GameScene" type="Node2D"]
+position = Vector2(1, 1)
+script = ExtResource("1_eqhe0")
+
+[node name="ColorRect" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.31246608, 0.31246608, 0.31246608, 1)
+
+[node name="LeftWall" type="StaticBody2D" parent="."]
+position = Vector2(-6, 457)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="LeftWall"]
+position = Vector2(8.75, 52)
+shape = SubResource("RectangleShape2D_f24su")
+
+[node name="RightWall" type="StaticBody2D" parent="."]
+position = Vector2(597, 469)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="RightWall"]
+position = Vector2(-6, 37.5)
+shape = SubResource("RectangleShape2D_eqhe0")
+
+[node name="Floor" type="StaticBody2D" parent="."]
+position = Vector2(312, 1009)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Floor"]
+position = Vector2(-10, 4)
+shape = SubResource("RectangleShape2D_k77ap")
+
+[node name="GameOverLine" type="Area2D" parent="."]
+position = Vector2(306, 254)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="GameOverLine"]
+position = Vector2(-6, 3)
+shape = SubResource("RectangleShape2D_haeiw")
+
+[node name="SpawnerPosition" type="Marker2D" parent="."]
+position = Vector2(300, 41)
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="ScoreLabel" type="Label" parent="UI"]
+offset_right = 40.0
+offset_bottom = 23.0
+text = "Score: 0"
+label_settings = SubResource("LabelSettings_k77ap")

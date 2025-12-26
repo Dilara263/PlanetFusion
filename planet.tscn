@@ -1,0 +1,27 @@
+[gd_scene load_steps=5 format=3 uid="uid://duxed5cdj7ahv"]
+
+[ext_resource type="Script" uid="uid://bxd6wt375xe2e" path="res://planet.gd" id="1_mtr83"]
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_mtr83"]
+friction = 0.6
+bounce = 0.5
+
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_1odxm"]
+load_path = "res://.godot/imported/merkür.png-494a176b5079536a06dace5fda05a20f.ctex"
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_mtr83"]
+
+[node name="Planet" type="RigidBody2D"]
+physics_material_override = SubResource("PhysicsMaterial_mtr83")
+contact_monitor = true
+max_contacts_reported = 2
+script = ExtResource("1_mtr83")
+
+[node name="Gezegen1" type="Sprite2D" parent="."]
+position = Vector2(4.7683716e-07, 2)
+scale = Vector2(0.10913088, 0.11059575)
+texture = SubResource("CompressedTexture2D_1odxm")
+
+[node name="Gezegencarpisma" type="CollisionShape2D" parent="."]
+position = Vector2(0, 2)
+shape = SubResource("CircleShape2D_mtr83")
