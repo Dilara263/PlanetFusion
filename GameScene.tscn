@@ -1,6 +1,9 @@
-[gd_scene load_steps=7 format=3 uid="uid://c1erwn8tios57"]
+[gd_scene load_steps=10 format=3 uid="uid://c1erwn8tios57"]
 
 [ext_resource type="Script" uid="uid://27xc87qj6jpd" path="res://game_scene.gd" id="1_eqhe0"]
+[ext_resource type="Texture2D" uid="uid://dj68iay047vbx" path="res://SpaceBackground3.png" id="2_haeiw"]
+[ext_resource type="Script" uid="uid://bb042umocr5n6" path="res://space_background.gd" id="3_haeiw"]
+[ext_resource type="Texture2D" uid="uid://cvt2eel2vm1k6" path="res://PauseIcon1.png" id="4_b5kf5"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_f24su"]
 size = Vector2(3.5, 1004)
@@ -20,6 +23,23 @@ font_size = 30
 [node name="GameScene" type="Node2D"]
 position = Vector2(1, 1)
 script = ExtResource("1_eqhe0")
+
+[node name="SpaceBackground" type="TextureRect" parent="."]
+z_index = -100
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -444.0
+offset_top = -192.0
+offset_right = 1056.0
+offset_bottom = 1308.0
+grow_horizontal = 2
+grow_vertical = 2
+pivot_offset = Vector2(750, 750)
+texture = ExtResource("2_haeiw")
+expand_mode = 1
+stretch_mode = 6
+script = ExtResource("3_haeiw")
 
 [node name="ColorRect" type="ColorRect" parent="."]
 anchors_preset = 15
@@ -63,7 +83,66 @@ position = Vector2(300, 41)
 [node name="UI" type="CanvasLayer" parent="."]
 
 [node name="ScoreLabel" type="Label" parent="UI"]
-offset_right = 40.0
-offset_bottom = 23.0
+offset_left = 10.0
+offset_right = 123.0
+offset_bottom = 42.0
 text = "Score: 0"
 label_settings = SubResource("LabelSettings_k77ap")
+
+[node name="PauseButton" type="TextureButton" parent="UI"]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -50.0
+offset_top = 5.0
+offset_right = 310.0
+offset_bottom = 365.0
+grow_horizontal = 0
+scale = Vector2(0.1, 0.1)
+texture_normal = ExtResource("4_b5kf5")
+
+[node name="PauseMenu" type="Control" parent="UI"]
+process_mode = 3
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="ColorRect" type="ColorRect" parent="UI/PauseMenu"]
+layout_mode = 0
+offset_left = -12.0
+offset_top = 3.0
+offset_right = 612.0
+offset_bottom = 1028.0
+color = Color(0.0017045235, 0.029385256, 0.15049663, 0.74509805)
+
+[node name="VBoxContainer" type="VBoxContainer" parent="UI/PauseMenu"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -37.5
+offset_top = -33.0
+offset_right = 37.5
+offset_bottom = 33.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="ResumeButton" type="Button" parent="UI/PauseMenu/VBoxContainer"]
+custom_minimum_size = Vector2(200, 50)
+layout_mode = 2
+text = "RESUME"
+
+[node name="RestartButton" type="Button" parent="UI/PauseMenu/VBoxContainer"]
+custom_minimum_size = Vector2(200, 50)
+layout_mode = 2
+text = "RESTART"
+
+[connection signal="pressed" from="UI/PauseButton" to="." method="_on_pause_button_pressed"]
+[connection signal="pressed" from="UI/PauseMenu/VBoxContainer/ResumeButton" to="." method="_on_resume_button_pressed"]
+[connection signal="pressed" from="UI/PauseMenu/VBoxContainer/RestartButton" to="." method="_on_restart_button_pressed"]

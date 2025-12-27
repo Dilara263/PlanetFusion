@@ -8,6 +8,7 @@ var gezegen_sahnesi = preload("res://planet.tscn")
 @onready var game_over_line = $GameOverLine 
 @onready var score_label = $UI/ScoreLabel 
 @onready var timer = Timer.new() 
+@onready var pause_menu = $UI/PauseMenu
 
 var current_planet: RigidBody2D = null 
 var next_planet_level = 1 
@@ -182,3 +183,26 @@ func spawn_merged_planet_safe(level, pos):
 	
 	new_planet.set_physics_process(true)
 	new_planet.freeze = false
+
+
+# Sağ üstteki pause butonuna basınca
+func _on_pause_button_pressed():
+	open_pause_menu()
+
+# Menüdeki Devam Et butonuna basınca
+func _on_resume_button_pressed():
+	close_pause_menu()
+
+# Menüdeki Yeniden Başlat butonuna basınca
+func _on_restart_button_pressed():
+	get_tree().paused = false # Önce pause'u kaldır yoksa yeni sahne de donuk başlar
+	get_tree().reload_current_scene()
+
+func open_pause_menu():
+	get_tree().paused = true # Oyunu dondurur (Process mode'u 'Always' olanlar hariç)
+	pause_menu.visible = true
+
+func close_pause_menu():
+	get_tree().paused = false # Oyunu devam ettirir
+	pause_menu.visible = false
+	
