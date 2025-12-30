@@ -1,0 +1,6 @@
+[gd_resource type="Theme" load_steps=2 format=3 uid="uid://dtbwiinuojr0b"]
+
+[ext_resource type="FontFile" uid="uid://cyn55wfdm0cd6" path="res://Candy Planet.ttf" id="1_1fvms"]
+
+[resource]
+default_font = ExtResource("1_1fvms")

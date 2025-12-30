@@ -2,16 +2,17 @@ extends Node2D
 
 var particle_scene = preload("res://fusion_particles.tscn")
 var merge_audio = preload("res://merge_sound.wav")
-var gezegen_sahnesi = preload("res://planet.tscn")
+var planet_scene = preload("res://planet.tscn")
 
 @onready var spawner_position = $SpawnerPosition 
 @onready var game_over_line = $GameOverLine 
-@onready var score_label = $UI/ScoreLabel 
+@onready var score_label = $UI/GlobalUI/ScoreLabel 
 @onready var timer = Timer.new() 
-@onready var pause_menu = $UI/PauseMenu
+@onready var pause_menu = $UI/GlobalUI/PauseMenu
+@onready var next_planet_preview = $UI/GlobalUI/NextPlanetContainer/NextPlanetSprite
 
 var current_planet: RigidBody2D = null 
-var next_planet_level = 1 
+var next_planet_level = 4 
 var is_game_over = false
 var score = 0 
 var game_over_timer_active = false 
@@ -42,17 +43,19 @@ func _ready():
 
 	create_new_planet()
 	update_score_display()
+	update_next_planet_preview()
 
 func create_new_planet():
 	if is_game_over:
 		return
 
-	current_planet = gezegen_sahnesi.instantiate() as RigidBody2D
+	current_planet = planet_scene.instantiate() as RigidBody2D
 	add_child(current_planet)
 	current_planet.global_position = spawner_position.global_position 
 
 	current_planet.set_planet_level(next_planet_level)
-	next_planet_level = randi_range(1, 3) 
+	next_planet_level = randi_range(1, 3)
+	update_next_planet_preview()
 
 	current_planet.planet_merged.connect(_on_planet_merged)
 
@@ -108,32 +111,30 @@ func _on_game_over_line_body_exited(body):
 
 func _on_game_over_timeout():
 	is_game_over = true
+	get_tree().paused = true # Oyunu dondur
 	
-	# 1. Terminale yaz (Sadece sen görürsün)
-	print("Oyun Bitti!")
-	
-	# 2. Ekrana yaz (Oyuncu görür)
-	# Mevcut skor tabelasını kullanıyoruz, \n alt satıra geçmek demek.
-	score_label.text = "KAYBETTİNİZ!\nTOPLAM PUAN: " + str(score)
-	
-	# Yazının ortalanması için (Opsiyonel, daha güzel görünür)
+	# ScoreLabel'ı merkeze al ve İngilizce yap
+	score_label.text = "GAME OVER!\nFINAL SCORE: " + str(score)
 	score_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	score_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	score_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_KEEP_SIZE)
+	# Biraz daha aşağıda durması için (üstten 200 piksel boşluk)
+	score_label.position.y = 300 
 	
-	# 3. Bekle (Önemli!)
-	# Eğer hemen sahne değiştirirsek oyuncu yazıyı okuyamaz.
-	await get_tree().create_timer(3.0).timeout
-	
-	# 4. Menüye Dön
-	get_tree().change_scene_to_file("res://main_menu.tscn")
+	# PauseMenu'yü göster ama içindeki "Resume" butonunu gizle (Çünkü oyun bitti)
+	pause_menu.visible = true
+	var resume_btn = pause_menu.find_child("ResumeButton")
+	if resume_btn:
+		resume_btn.visible = false
 # Ortak bitiş fonksiyonu (Hem kaybetme hem kazanma için)
 func game_over(win = false):
 	is_game_over = true
 	if win:
-		print("KAZANDINIZ!")
-		score_label.text = "KAZANDIN! Puan: " + str(score) + "\n(Menü için bekle)"
+		print("YOU WIN!")
+		score_label.text = "YOU WIN!\nFinal Score: " + str(score)
 	else:
-		print("KAYBETTİNİZ!")
-		score_label.text = "OYUN BİTTİ! Puan: " + str(score) + "\n(Menü için bekle)"
+		print("GAME OVER!")
+		score_label.text = "GAME OVER!\nFinal Score: " + str(score)
 	
 	# 3 Saniye sonucu gösterip menüye dön
 	await get_tree().create_timer(3.0).timeout
@@ -174,7 +175,7 @@ func _on_planet_merged(new_planet_level, merge_position):
 	call_deferred("spawn_merged_planet_safe", new_planet_level, merge_position)
 
 func spawn_merged_planet_safe(level, pos):
-	var new_planet = gezegen_sahnesi.instantiate()
+	var new_planet = planet_scene.instantiate()
 	new_planet.position = pos
 	add_child(new_planet) 
 	
@@ -205,4 +206,27 @@ func open_pause_menu():
 func close_pause_menu():
 	get_tree().paused = false # Oyunu devam ettirir
 	pause_menu.visible = false
+	
+func _on_main_menu_button_pressed() -> void:
+	get_tree().paused = false
+	get_tree().change_scene_to_file("res://main_menu.tscn")
+	
+func update_next_planet_preview():
+	# Gezegen görsellerini planet.gd'deki gibi tanımlıyoruz
+	var textures = [
+		preload("res://merkur.png"),  # Level 1
+		preload("res://mars.png"),    # Level 2
+		preload("res://venus.png"),   # Level 3
+		preload("res://world.png"),   # Level 4
+		preload("res://neptun.png"),  # Level 5
+		preload("res://jupiter.png"), # Level 6
+		preload("res://saturn.png"),  # Level 7
+		preload("res://sun.png")      # Level 8 (FİNAL)
+	]
+	# next_planet_level 1-3 arası olduğu için index ayarlıyoruz (level - 1)
+	var texture_index = clamp(next_planet_level - 1, 0, textures.size() - 1)
+	next_planet_preview.texture = textures[texture_index]
+	
+	# Önizlemenin çok büyük olmaması için boyutunu sabitliyoruz
+	next_planet_preview.scale = Vector2(0.2, 0.2)
 	

@@ -21,11 +21,11 @@ var adjustment_factors = [
 	2.1, # Merkur
 	2.1, # Mars
 	2.1, # Venus
-	2.1, # Dunya
-	2.1, # Neptun
-	2.1, # Jupiter.
-	2.1, # Saturn
-	2.1  # Sun
+	2.0, # Dunya
+	2.0, # Neptun
+	2.05, # Jupiter.
+	1.8, # Saturn
+	1.9  # Sun
 ]
 # OPTİMİZE EDİLMİŞ VE BÜYÜTÜLMÜŞ YARIÇAPLAR
 # Eski: [30, 45, 60, 80, 105, 135, 170, 210]
@@ -37,8 +37,8 @@ var radii = [
 	110, # Dünya
 	140, # Neptün
 	175, # Jüpiter
-	215, # Satürn
-	260  # Güneş (Devasa)
+	200, # Satürn
+	220  # Güneş (Devasa)
 ]
 
 func _ready():
@@ -101,7 +101,16 @@ func set_planet_level(new_level):
 		var factor = adjustment_factors[idx]
 		var scale_factor = (target_diameter / texture_width) * factor
 		sprite_node.scale = Vector2(scale_factor, scale_factor)
-
+		if level == 7: 
+			sprite_node.offset = Vector2(7,-5) # Kayıklık varsa (x, y) değerlerini değiştir
+		elif level == 8: 
+			sprite_node.offset = Vector2(-2,-9)
+		elif level == 4: 
+			sprite_node.offset = Vector2(2,-1)	
+		elif level == 5: 
+			sprite_node.offset = Vector2(2,-1)
+		else:
+			sprite_node.offset = Vector2(0, 0)
 	# Kütle Ayarı: Çok ağır objeler fizik motorunu yorar.
 	# Kütleyi yarıçapa göre değil, kontrollü bir şekilde artırıyoruz.
 	mass = 1.0 + (level * 0.8) 
