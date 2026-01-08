@@ -70,6 +70,9 @@ func set_planet_level(new_level):
 	var idx = clamp(level - 1, 0, textures.size() - 1)
 	
 	var target_radius = radii[idx]
+	# Eğer zorluk HARD ise yarıçapı %25 küçült (0.75 ile çarp)
+	if DifficultyManager.current_difficulty == DifficultyManager.Level.HARD:
+		target_radius *= 0.75
 	radius = target_radius
 	
 	# Şekli Daire Yap

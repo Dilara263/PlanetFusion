@@ -1,6 +1,8 @@
-[gd_scene load_steps=2 format=3 uid="uid://b4up7pq7dnbv4"]
+[gd_scene load_steps=4 format=3 uid="uid://b4up7pq7dnbv4"]
 
 [ext_resource type="Script" uid="uid://bh02crg5uywtu" path="res://main_menu.gd" id="1_06t4h"]
+[ext_resource type="Theme" uid="uid://dtbwiinuojr0b" path="res://game_theme.tres" id="1_7vrkn"]
+[ext_resource type="Texture2D" uid="uid://6de35eki41o7" path="res://Ekran Resmi 2026-01-07 16.57.57.png" id="3_fu7sn"]
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -9,40 +11,49 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme = ExtResource("1_7vrkn")
 script = ExtResource("1_06t4h")
 
-[node name="ColorRect" type="ColorRect" parent="."]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-color = Color(0.23529412, 0.21960784, 1, 1)
-
-[node name="Label" type="Label" parent="."]
-layout_mode = 0
-offset_right = 40.0
-offset_bottom = 23.0
-theme_override_font_sizes/font_size = 64
-text = "PLANET FUSION"
-
-[node name="Button" type="Button" parent="."]
+[node name="Background" type="TextureRect" parent="."]
 layout_mode = 1
 anchors_preset = -1
-offset_left = 259.0
-offset_top = 352.0
-offset_right = 366.0
-offset_bottom = 416.0
-text = "Begin"
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -6.0
+offset_top = -1.0
+offset_right = 5.0
+offset_bottom = 8.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("3_fu7sn")
+expand_mode = 5
+
+[node name="EasyButton" type="Button" parent="."]
+layout_mode = 1
+anchors_preset = -1
+offset_left = 191.0
+offset_top = 380.0
+offset_right = 426.0
+offset_bottom = 443.0
+text = "Easy Mode"
 
 [node name="Button2" type="Button" parent="."]
 layout_mode = 0
-offset_left = 260.0
-offset_top = 521.0
-offset_right = 369.0
-offset_bottom = 590.0
+offset_left = 219.0
+offset_top = 649.0
+offset_right = 389.0
+offset_bottom = 718.0
 text = "Exit"
 
-[connection signal="pressed" from="Button" to="." method="_on_button_pressed"]
+[node name="HardButton" type="Button" parent="."]
+layout_mode = 0
+offset_left = 192.0
+offset_top = 474.0
+offset_right = 425.0
+offset_bottom = 536.0
+text = "Hard Mode"
+
+[connection signal="pressed" from="EasyButton" to="." method="_on_button_pressed"]
+[connection signal="pressed" from="EasyButton" to="." method="_on_easy_button_pressed"]
 [connection signal="pressed" from="Button2" to="." method="_on_button_2_pressed"]
+[connection signal="pressed" from="HardButton" to="." method="_on_hard_button_pressed"]

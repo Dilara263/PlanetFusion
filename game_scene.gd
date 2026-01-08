@@ -3,6 +3,8 @@ extends Node2D
 var particle_scene = preload("res://fusion_particles.tscn")
 var merge_audio = preload("res://merge_sound.wav")
 var planet_scene = preload("res://planet.tscn")
+var meteor_scene = preload("res://meteor.tscn")
+var bubble_scene = preload("res://penalty_bubble.tscn")
 
 @onready var spawner_position = $SpawnerPosition 
 @onready var game_over_line = $GameOverLine 
@@ -12,7 +14,7 @@ var planet_scene = preload("res://planet.tscn")
 @onready var next_planet_preview = $UI/GlobalUI/NextPlanetContainer/NextPlanetSprite
 
 var current_planet: RigidBody2D = null 
-var next_planet_level = 4 
+var next_planet_level = 1 
 var is_game_over = false
 var score = 0 
 var game_over_timer_active = false 
@@ -35,6 +37,11 @@ var planet_colors = [
 ]
 
 func _ready():
+	if DifficultyManager.current_difficulty == DifficultyManager.Level.HARD:
+		$SpaceBackground.texture = load("res://SpaceBackground4.png")
+	else:
+		$SpaceBackground.texture = load("res://SpaceBackground3.png")
+
 	add_child(timer)
 	timer.timeout.connect(_on_game_over_timeout)
 	
@@ -44,6 +51,24 @@ func _ready():
 	create_new_planet()
 	update_score_display()
 	update_next_planet_preview()
+	
+	if DifficultyManager.current_difficulty == DifficultyManager.Level.HARD:
+		# Her 105 saniyede bir meteor çıkaran bir Timer oluştur
+		var meteor_timer = Timer.new()
+		add_child(meteor_timer)
+		meteor_timer.wait_time = 105.0 
+		meteor_timer.timeout.connect(spawn_meteor)
+		meteor_timer.start()
+		
+		spawn_meteor()
+		
+	if DifficultyManager.current_difficulty == DifficultyManager.Level.HARD:
+	# Her 20 saniyede bir ceza baloncuğu çıksın
+		var bubble_timer = Timer.new()
+		add_child(bubble_timer)
+		bubble_timer.wait_time = 20.0
+		bubble_timer.timeout.connect(spawn_random_bubble)
+		bubble_timer.start()
 
 func create_new_planet():
 	if is_game_over:
@@ -89,7 +114,8 @@ func _input(event):
 
 		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
 			current_planet.set_physics_process(true)
-			current_planet.freeze = false 
+			current_planet.freeze = false
+			current_planet.add_to_group("planets")
 			current_planet = null 
 			
 			await get_tree().create_timer(0.5).timeout
@@ -230,3 +256,35 @@ func update_next_planet_preview():
 	# Önizlemenin çok büyük olmaması için boyutunu sabitliyoruz
 	next_planet_preview.scale = Vector2(0.2, 0.2)
 	
+func spawn_meteor():
+	if DifficultyManager.current_difficulty == DifficultyManager.Level.HARD:
+		var meteor = meteor_scene.instantiate()
+		add_child(meteor)
+		
+		# Meteorun çıkacağı rastgele konumu belirle (Kutunun genişliği ve boyuna göre)
+		# X: 100-500 arası, Y: 300-600 arası (Çizginin altında kalması için)
+		var random_x = randf_range(100, 500)
+		var random_y = randf_range(300, 600)
+		meteor.global_position = Vector2(random_x, random_y)
+		
+		# Meteorun kendi ekseninde rastgele bir açıyla durmasını sağla
+		meteor.rotation = randf_range(0, TAU)
+		
+		# Meteor 10 saniye sonra ekrandan silinsin ki oyun alanı tamamen tıkanmasın
+		await get_tree().create_timer(10.0).timeout
+		if is_instance_valid(meteor):
+			meteor.queue_free()
+			
+func spawn_hard_penalty():
+	# Baloncuk patladığında aniden 3 meteor çıksın
+	for i in range(1):
+		spawn_meteor()	
+	
+func spawn_random_bubble():
+	if DifficultyManager.current_difficulty == DifficultyManager.Level.HARD:
+		var b = bubble_scene.instantiate()
+		add_child(b)
+		# Bitiş çizgisine yakın, üst bölgede rastgele bir yer (Y: 100-200 arası güvenlidir)
+		var random_x = randf_range(100, 500)
+		var random_y = randf_range(200, 300) 
+		b.global_position = Vector2(random_x, random_y)
