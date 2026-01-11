@@ -60,12 +60,6 @@ func _ready():
 		combo_label.modulate.a = 0
 	
 	if DifficultyManager.current_difficulty == DifficultyManager.Level.HARD:
-		var meteor_timer = Timer.new()
-		add_child(meteor_timer)
-		meteor_timer.wait_time = 105.0 
-		meteor_timer.timeout.connect(spawn_meteor)
-		meteor_timer.start()
-		spawn_meteor()
 		
 		var bubble_timer = Timer.new()
 		add_child(bubble_timer)
@@ -82,11 +76,21 @@ func create_new_planet():
 	current_planet.global_position = spawner_position.global_position 
 
 	current_planet.set_planet_level(next_planet_level)
-	next_planet_level = randi_range(1, 3)
+	
+	# --- NEW WEIGHTED SPAWN LOGIC ---
+	var spawn_roll = randf() # Generates a number between 0.0 and 1.0
+	
+	if spawn_roll < 0.45:
+		next_planet_level = 1 # Mercury (45% chance)
+	elif spawn_roll < 0.90:
+		next_planet_level = 2 # Mars (45% chance)
+	else:
+		next_planet_level = 3 # Venus (Only 10% chance)
+	# --------------------------------
+	
 	update_next_planet_preview()
 
 	current_planet.planet_merged.connect(_on_planet_merged)
-
 	current_planet.set_physics_process(false)
 	current_planet.freeze = true 
 	current_planet.linear_velocity = Vector2.ZERO
@@ -278,7 +282,7 @@ func spawn_meteor():
 		var meteor = meteor_scene.instantiate()
 		add_child(meteor)
 		var random_x = randf_range(100, 500)
-		var random_y = randf_range(300, 600)
+		var random_y = randf_range(200, 300)
 		meteor.global_position = Vector2(random_x, random_y)
 		meteor.rotation = randf_range(0, TAU)
 		await get_tree().create_timer(10.0).timeout

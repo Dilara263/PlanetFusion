@@ -3,6 +3,7 @@
 [ext_resource type="Texture2D" uid="uid://bkf6ny1cwtc4q" path="res://meteor.png" id="1_n51xl"]
 
 [node name="Meteor" type="StaticBody2D"]
+scale = Vector2(0.8, 0.8)
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
 scale = Vector2(0.5, 0.5)
