@@ -1,8 +1,9 @@
-[gd_scene load_steps=4 format=3 uid="uid://b4up7pq7dnbv4"]
+[gd_scene load_steps=5 format=3 uid="uid://b4up7pq7dnbv4"]
 
 [ext_resource type="Script" uid="uid://bh02crg5uywtu" path="res://main_menu.gd" id="1_06t4h"]
 [ext_resource type="Theme" uid="uid://dtbwiinuojr0b" path="res://game_theme.tres" id="1_7vrkn"]
 [ext_resource type="Texture2D" uid="uid://6de35eki41o7" path="res://Ekran Resmi 2026-01-07 16.57.57.png" id="3_fu7sn"]
+[ext_resource type="FontFile" uid="uid://cyn55wfdm0cd6" path="res://Candy Planet.ttf" id="4_jix8l"]
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -31,27 +32,38 @@ expand_mode = 5
 [node name="EasyButton" type="Button" parent="."]
 layout_mode = 1
 anchors_preset = -1
-offset_left = 191.0
-offset_top = 380.0
-offset_right = 426.0
-offset_bottom = 443.0
+offset_left = 192.0
+offset_top = 449.0
+offset_right = 427.0
+offset_bottom = 512.0
 text = "Easy Mode"
 
 [node name="Button2" type="Button" parent="."]
 layout_mode = 0
-offset_left = 219.0
-offset_top = 649.0
-offset_right = 389.0
-offset_bottom = 718.0
+offset_left = 229.0
+offset_top = 680.0
+offset_right = 399.0
+offset_bottom = 749.0
 text = "Exit"
 
 [node name="HardButton" type="Button" parent="."]
 layout_mode = 0
-offset_left = 192.0
-offset_top = 474.0
-offset_right = 425.0
-offset_bottom = 536.0
+offset_left = 194.0
+offset_top = 543.0
+offset_right = 427.0
+offset_bottom = 605.0
 text = "Hard Mode"
+
+[node name="HighScoreLabel" type="Label" parent="."]
+layout_mode = 0
+offset_left = 180.0
+offset_top = 342.0
+offset_right = 417.0
+offset_bottom = 375.0
+theme_override_colors/font_color = Color(1, 1, 1, 0.8117647)
+theme_override_fonts/font = ExtResource("4_jix8l")
+theme_override_font_sizes/font_size = 32
+text = "High Score: 0"
 
 [connection signal="pressed" from="EasyButton" to="." method="_on_button_pressed"]
 [connection signal="pressed" from="EasyButton" to="." method="_on_easy_button_pressed"]
