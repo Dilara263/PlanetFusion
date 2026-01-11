@@ -1,27 +1,30 @@
 extends Control
 
+# Sahneye eklediğiniz Label'ın adının 'HighScoreLabel' olduğunu varsayıyorum
+@onready var high_score_label = $HighScoreLabel 
 
-# Called when the node enters the scene tree for the first time.
 func _ready() -> void:
-	pass # Replace with function body.
+	# En yüksek skoru al ve yazdır
+	var high_score = get_high_score()
+	if high_score_label:
+		high_score_label.text = "High Score: " + str(high_score)
 
+# Yüksek skoru dosyadan okuyan yardımcı fonksiyon
+func get_high_score() -> int:
+	if FileAccess.file_exists("user://highscore.save"):
+		var file = FileAccess.open("user://highscore.save", FileAccess.READ)
+		return file.get_32()
+	return 0
 
-# Called every frame. 'delta' is the elapsed time since the previous frame.
-func _process(delta: float) -> void:
-	pass
-
-
-func _on_button_2_pressed(): # Senin fonksiyon ismin farklı olabilir, dikkat et
-	# Bu satır, oyunu kapatır.
-	get_tree().quit()
-
-
+# Mevcut buton fonksiyonlarınız...
 func _on_easy_button_pressed():
-	# Kolay modu seç ve oyunu başlat
 	DifficultyManager.current_difficulty = DifficultyManager.Level.EASY
 	get_tree().change_scene_to_file("res://GameScene.tscn")
 
 func _on_hard_button_pressed():
-	# Zor modu seç ve oyunu başlat
 	DifficultyManager.current_difficulty = DifficultyManager.Level.HARD
 	get_tree().change_scene_to_file("res://GameScene.tscn")
+
+func _on_button_2_pressed():
+	get_tree().quit()
+	

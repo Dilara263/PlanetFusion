@@ -5,6 +5,7 @@ var merge_audio = preload("res://merge_sound.wav")
 var planet_scene = preload("res://planet.tscn")
 var meteor_scene = preload("res://meteor.tscn")
 var bubble_scene = preload("res://penalty_bubble.tscn")
+var line_tween: Tween
 
 @onready var spawner_position = $SpawnerPosition 
 @onready var game_over_line = $GameOverLine 
@@ -181,38 +182,63 @@ func spawn_merged_planet_safe(level, pos):
 
 func _on_game_over_line_body_entered(body):
 	if body.is_in_group("planets"):
+		# ÖNEMLİ: Eğer gezegen hızlıca düşüyorsa (hızı 50'den büyükse) tetikleme
+		if body.linear_velocity.y > 50:
+			return
+
 		if not game_over_timer_active:
 			timer.start(1.5) 
 			game_over_timer_active = true
+			start_flashing_line() # Yanıp sönmeyi başlat
 
 func _on_game_over_line_body_exited(body):
 	if body.is_in_group("planets"):
-		timer.stop()
-		game_over_timer_active = false
+		# Çizginin içinde hala başka gezegen var mı kontrol et
+		var bodies = game_over_line.get_overlapping_bodies()
+		var still_has_planet = false
+		
+		for b in bodies:
+			# İçeride duran (yavaş) bir gezegen var mı?
+			if b.is_in_group("planets") and b.linear_velocity.y < 50:
+				still_has_planet = true
+				break
+		
+		# Eğer hiç tehlikeli gezegen kalmadıysa durdur
+		if not still_has_planet:
+			timer.stop()
+			game_over_timer_active = false
+			stop_flashing_line() # Yanıp sönmeyi durdur
 
 func _on_game_over_timeout():
+	game_over(false) # Kaybetme durumuyla ana fonksiyonu çağırır
+
+func game_over(win = false):
 	is_game_over = true
-	get_tree().paused = true 
-	score_label.text = "GAME OVER!\nFINAL SCORE: " + str(score)
+	get_tree().paused = true # Stop the game to allow menu interaction
+	
+	# Save the high score
+	save_high_score(score)
+	var high_score = get_high_score()
+	
+	# Configure Score Label UI (Centering and Position)
 	score_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	score_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	score_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_KEEP_SIZE)
 	score_label.position.y = 300 
 	
+	# Update text in English
+	if win:
+		score_label.text = "YOU WIN!\nScore: " + str(score) + "\nHigh Score: " + str(high_score)
+	else:
+		score_label.text = "GAME OVER!\nScore: " + str(score) + "\nHigh Score: " + str(high_score)
+	
+	# Show the Pause/Game Over menu
 	pause_menu.visible = true
+	
+	# Hide the Resume button since the game has ended
 	var resume_btn = pause_menu.find_child("ResumeButton")
 	if resume_btn:
 		resume_btn.visible = false
-
-func game_over(win = false):
-	is_game_over = true
-	if win:
-		score_label.text = "YOU WIN!\nFinal Score: " + str(score)
-	else:
-		score_label.text = "GAME OVER!\nFinal Score: " + str(score)
-	
-	await get_tree().create_timer(3.0).timeout
-	get_tree().change_scene_to_file("res://main_menu.tscn")
 
 func _on_pause_button_pressed():
 	open_pause_menu()
@@ -270,3 +296,31 @@ func spawn_random_bubble():
 		var random_x = randf_range(100, 500)
 		var random_y = randf_range(200, 300) 
 		b.global_position = Vector2(random_x, random_y)
+		
+func start_flashing_line():
+	# Eğer zaten yanıp sönüyorsa tekrar başlatma
+	if line_tween and line_tween.is_running():
+		return
+		
+	line_tween = create_tween().set_loops() # Sonsuz döngü
+	# Çizgiyi 0.3 saniyede parlak yap, sonra 0.3 saniyede geri söndür
+	line_tween.tween_property($GameOverLine/Line2D, "modulate:a", 1.0, 0.3)
+	line_tween.tween_property($GameOverLine/Line2D, "modulate:a", 0.1, 0.3)
+
+func stop_flashing_line():
+	if line_tween:
+		line_tween.kill() # Animasyonu durdur
+	# Çizgiyi tekrar eski sönük haline getir
+	$GameOverLine/Line2D.modulate.a = 0.1
+	
+func save_high_score(new_score: int):
+	var high_score = get_high_score()
+	if new_score > high_score:
+		var file = FileAccess.open("user://highscore.save", FileAccess.WRITE)
+		file.store_32(new_score)
+
+func get_high_score() -> int:
+	if FileAccess.file_exists("user://highscore.save"):
+		var file = FileAccess.open("user://highscore.save", FileAccess.READ)
+		return file.get_32()
+	return 0

@@ -86,6 +86,12 @@ position = Vector2(306, 254)
 position = Vector2(-9, -91.75)
 shape = SubResource("RectangleShape2D_haeiw")
 
+[node name="Line2D" type="Line2D" parent="GameOverLine"]
+modulate = Color(1, 1, 1, 0.11372549)
+points = PackedVector2Array(-300, -80, 300, -80)
+width = 4.0
+default_color = Color(0.8622151, 0.041603707, 2.310276e-05, 1)
+
 [node name="SpawnerPosition" type="Marker2D" parent="."]
 position = Vector2(300, 41)
 
