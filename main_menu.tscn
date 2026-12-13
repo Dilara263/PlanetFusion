@@ -65,7 +65,7 @@ theme_override_fonts/font = ExtResource("4_jix8l")
 theme_override_font_sizes/font_size = 32
 text = "High Score: 0"
 
-[connection signal="pressed" from="EasyButton" to="." method="_on_button_pressed"]
 [connection signal="pressed" from="EasyButton" to="." method="_on_easy_button_pressed"]
+[connection signal="pressed" from="EasyButton" to="." method="_on_button_pressed"]
 [connection signal="pressed" from="Button2" to="." method="_on_button_2_pressed"]
 [connection signal="pressed" from="HardButton" to="." method="_on_hard_button_pressed"]

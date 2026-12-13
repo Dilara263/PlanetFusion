@@ -1,35 +1,31 @@
 extends Area2D
 
 func _ready():
-	# Oluşturulduğu andaki global X pozisyonunu bir değişkene hapsediyoruz
-	#var start_x = global_position.x
-	
-	# Sallanma Animasyonu
-	# "global_position:x" kullanarak ekranın neresinde olursa olsun 
-	# kendi merkezinden sağa sola gitmesini sağlıyoruz.
+	# Create a looping tween for optional idle animation
+	# Using global_position:x allows horizontal movement relative to world position
 	var tween = create_tween().set_loops()
-	#tween.tween_property(self, "global_position:x", start_x + 20, 2.0).set_trans(Tween.TRANS_SINE)
-	#tween.tween_property(self, "global_position:x", start_x - 20, 2.0).set_trans(Tween.TRANS_SINE)
-
-	# Otomatik Silinme Fonksiyonu
+	
+	# Start the automatic deletion timer
 	auto_delete()
 
 func auto_delete():
-	# 10 saniye sonra silinme
+	# Wait for a fixed duration before removing the object
 	await get_tree().create_timer(10.0).timeout
 	if is_instance_valid(self):
+		# Fade out effect before deletion
 		var fade = create_tween()
 		fade.tween_property(self, "modulate:a", 0.0, 0.5)
 		fade.finished.connect(queue_free)
 
 func _on_body_entered(body):
-	# Gezegen mi kontrol et
+	# Check if the colliding body belongs to the planet group
 	if body.is_in_group("planets"):
-		# Sadece yukarıdan hızlıca düşen (fırlatılan) gezegenleri algıla
-		# Duran gezegenlerin linear_velocity.y değeri 0'a yakındır
+		# Only react to fast downward-moving planets
+		# Stationary planets usually have near-zero vertical velocity
 		if body.linear_velocity.y > 50:
+			# Trigger a penalty effect in the parent scene if available
 			if get_parent().has_method("spawn_hard_penalty"):
 				get_parent().spawn_hard_penalty()
-			
-			# Baloncuğu yok et
+
+			# Remove this Area2D after collision
 			queue_free()

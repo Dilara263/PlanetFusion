@@ -1,11 +1,13 @@
 extends RigidBody2D
 
+# Signal emitted when two planets merge
 signal planet_merged(new_level, pos)
 
+# Planet state variables
 var level = 1
 var radius = 40
 
-# 8 SEVİYELİ GEZEGEN LİSTESİ
+# Texture list for each planet level
 var textures = [
 	preload("res://merkur.png"),  # Level 1
 	preload("res://mars.png"),    # Level 2
@@ -14,51 +16,52 @@ var textures = [
 	preload("res://neptun.png"),  # Level 5
 	preload("res://jupiter.png"), # Level 6
 	preload("res://saturn.png"),  # Level 7
-	preload("res://sun.png")      # Level 8 (FİNAL)
+	preload("res://sun.png")      # Level 8 (final)
 ]
 
+# Scale correction factors for each texture
 var adjustment_factors = [
-	2.1, # Merkur
-	2.1, # Mars
-	2.1, # Venus
-	2.0, # Dunya
-	2.0, # Neptun
-	2.05, # Jupiter.
-	1.8, # Saturn
-	1.9  # Sun
+	2.1,
+	2.1,
+	2.1,
+	2.0,
+	2.0,
+	2.05,
+	1.8,
+	1.9
 ]
-# OPTİMİZE EDİLMİŞ VE BÜYÜTÜLMÜŞ YARIÇAPLAR
-# Eski: [30, 45, 60, 80, 105, 135, 170, 210]
-# Yeni: Başlangıç 40, Sonuncusu 260 (Ekranı neredeyse kaplar!)
+
+# Collision radii per planet level
 var radii = [
-	40,  # Merkür
-	60,  # Mars
-	85,  # Venüs
-	110, # Dünya
-	140, # Neptün
-	175, # Jüpiter
-	200, # Satürn
-	220  # Güneş (Devasa)
+	40,
+	60,
+	85,
+	110,
+	140,
+	175,
+	200,
+	220
 ]
 
 func _ready():
+	# Enable collision monitoring
 	contact_monitor = true
-	max_contacts_reported = 6 # Daha fazla temas noktası algılasın
-	
-	# FİZİK OPTİMİZASYONU 1: CCD Modu
-	# Hızlı düşen veya sıkışan topların duvardan geçmesini önler
-	continuous_cd = CCD_MODE_CAST_RAY 
-	
+	max_contacts_reported = 6
+
+	# Enable continuous collision detection for fast-moving bodies
+	continuous_cd = CCD_MODE_CAST_RAY
+
+	# Ensure collision signal is connected
 	if not body_entered.is_connected(_on_body_entered):
 		body_entered.connect(_on_body_entered)
-	
+
+	# Add planet to the global planet group
 	add_to_group("planets")
-	
-	# FİZİK OPTİMİZASYONU 2: Materyal Ayarları
-	# Sürtünme (Friction) düşük olmalı ki toplar sıkışmasın, kaysın.
+
+	# Configure physics material for smoother movement
 	if physics_material_override:
-		physics_material_override.friction = 0.1 # Daha kaygan
-		physics_material_override.bounce = 0.3   # Hafif zıplama
+		physics_material_override.friction = 0.1
+		physics_material_override.bounce = 0.3
 	else:
 		var mat = PhysicsMaterial.new()
 		mat.friction = 0.1
@@ -66,59 +69,58 @@ func _ready():
 		physics_material_override = mat
 
 func set_planet_level(new_level):
+	# Set planet level and clamp index
 	level = new_level
 	var idx = clamp(level - 1, 0, textures.size() - 1)
-	
+
+	# Set collision radius
 	var target_radius = radii[idx]
-	# Eğer zorluk HARD ise yarıçapı %25 küçült (0.75 ile çarp)
 	target_radius *= 0.75
 	radius = target_radius
-	
-	# Şekli Daire Yap
+
+	# Configure collision shape
 	var shape_node = get_node_or_null("Gezegencarpisma")
 	if shape_node == null:
 		shape_node = get_node_or_null("CollisionShape2D")
-	
+
 	if shape_node:
 		var circle = CircleShape2D.new()
 		circle.radius = target_radius
 		shape_node.shape = circle
-	
-	# Görseli Ayarla
+
+	# Configure visual sprite
 	var sprite_node = get_node_or_null("Gezegen1")
 	if sprite_node == null:
 		sprite_node = get_node_or_null("Sprite2D")
-		
+
 	if sprite_node:
 		var texture = textures[idx]
 		sprite_node.texture = texture
-		
-		# Mevcut hedef çapımız
+
+		# Calculate sprite scale to match collision size
 		var target_diameter = target_radius * 2.0
 		var texture_width = texture.get_width()
-		
-		# HATA BURADAYDI: Görselin dokusunun etrafında boşluklar olduğu için 
-		# çapı tam doldurmuyor. Bu çarpanı (adjustment_factor) artırarak 
-		# görseli mavi dairenin sınırlarına tam oturtana kadar deneyebilirsin.
 		var factor = adjustment_factors[idx]
 		var scale_factor = (target_diameter / texture_width) * factor
 		sprite_node.scale = Vector2(scale_factor, scale_factor)
-		if level == 7: 
-			sprite_node.offset = Vector2(7,-5) # Kayıklık varsa (x, y) değerlerini değiştir
-		elif level == 8: 
-			sprite_node.offset = Vector2(-2,-9)
-		elif level == 4: 
-			sprite_node.offset = Vector2(2,-1)	
-		elif level == 5: 
-			sprite_node.offset = Vector2(2,-1)
+
+		# Apply manual sprite offsets for visual alignment
+		if level == 7:
+			sprite_node.offset = Vector2(7, -5)
+		elif level == 8:
+			sprite_node.offset = Vector2(-2, -9)
+		elif level == 4:
+			sprite_node.offset = Vector2(2, -1)
+		elif level == 5:
+			sprite_node.offset = Vector2(2, -1)
 		else:
 			sprite_node.offset = Vector2(0, 0)
-	# Kütle Ayarı: Çok ağır objeler fizik motorunu yorar.
-	# Kütleyi yarıçapa göre değil, kontrollü bir şekilde artırıyoruz.
-	mass = 1.0 + (level * 0.8) 
-	# linear_damp = 1.0 # Çok hızlı düşmelerini engellemek istersen açabilirsin
+
+	# Adjust mass based on planet level
+	mass = 1.0 + (level * 0.8)
 
 func _on_body_entered(body):
+	# Merge logic for planets of the same level
 	if body.is_in_group("planets"):
 		if body.level == level and level < 8:
 			if self.get_instance_id() > body.get_instance_id():
@@ -128,4 +130,5 @@ func _on_body_entered(body):
 				queue_free()
 
 func get_radius():
+	# Return current collision radius
 	return radius
